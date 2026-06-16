@@ -5,7 +5,7 @@ let searchQuery = '';
 let selectedUpdate = null;
 
 // DOM Elements
-const themeToggle = document.getElementById('theme-toggle');
+const themeCheckbox = document.getElementById('checkbox');
 const exportCsvBtn = document.getElementById('export-csv-btn');
 const refreshBtn = document.getElementById('refresh-btn');
 const refreshIcon = refreshBtn.querySelector('.spinner-icon');
@@ -51,23 +51,8 @@ if (progressCircle) {
 function initTheme() {
     const savedTheme = localStorage.getItem('theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
-    updateThemeIcon(savedTheme);
-}
-
-function toggleTheme() {
-    const currentTheme = document.documentElement.getAttribute('data-theme');
-    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
-    updateThemeIcon(newTheme);
-}
-
-function updateThemeIcon(theme) {
-    const icon = themeToggle.querySelector('i');
-    if (theme === 'light') {
-        icon.className = 'fa-solid fa-sun';
-    } else {
-        icon.className = 'fa-solid fa-moon';
+    if (themeCheckbox) {
+        themeCheckbox.checked = (savedTheme === 'light');
     }
 }
 
@@ -493,7 +478,11 @@ function submitTweet() {
 // ----------------------------------------------------
 function setupEventListeners() {
     // Theme Switcher
-    themeToggle.addEventListener('click', toggleTheme);
+    themeCheckbox.addEventListener('change', (e) => {
+        const targetTheme = e.target.checked ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', targetTheme);
+        localStorage.setItem('theme', targetTheme);
+    });
     
     // Export & Refresh Click
     exportCsvBtn.addEventListener('click', exportToCSV);

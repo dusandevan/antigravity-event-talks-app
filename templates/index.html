@@ -35,9 +35,14 @@
                 </div>
             </div>
             <div class="actions-area">
-                <button id="theme-toggle" class="btn-icon" aria-label="Toggle dark/light theme">
-                    <i class="fa-solid fa-moon"></i>
-                </button>
+                <div class="theme-switch-wrapper">
+                    <i class="fa-solid fa-moon icon-moon"></i>
+                    <label class="theme-switch" for="checkbox">
+                        <input type="checkbox" id="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                    <i class="fa-solid fa-sun icon-sun"></i>
+                </div>
                 <button id="export-csv-btn" class="btn btn-secondary" title="Export all release notes to CSV">
                     <i class="fa-solid fa-file-csv"></i>
                     <span>Export CSV</span>
