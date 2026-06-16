@@ -6,6 +6,7 @@ let selectedUpdate = null;
 
 // DOM Elements
 const themeToggle = document.getElementById('theme-toggle');
+const exportCsvBtn = document.getElementById('export-csv-btn');
 const refreshBtn = document.getElementById('refresh-btn');
 const refreshIcon = refreshBtn.querySelector('.spinner-icon');
 const searchInput = document.getElementById('search-input');
@@ -283,6 +284,18 @@ function renderFeed() {
                 badge.className = `update-badge ${badgeClass}`;
                 badge.innerHTML = `<i class="fa-solid fa-${badgeIcon}"></i> ${update.type}`;
                 
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'update-actions-wrapper';
+                actionsDiv.style.display = 'flex';
+                actionsDiv.style.gap = '0.5rem';
+
+                const copyCardBtn = document.createElement('button');
+                copyCardBtn.className = 'share-action-btn';
+                copyCardBtn.innerHTML = `<i class="fa-solid fa-copy"></i> <span>Copy</span>`;
+                copyCardBtn.addEventListener('click', () => {
+                    copyCardText(dateStr, update);
+                });
+
                 const shareBtn = document.createElement('button');
                 shareBtn.className = 'share-action-btn';
                 shareBtn.innerHTML = `<i class="fa-brands fa-x-twitter"></i> <span>Tweet</span>`;
@@ -290,8 +303,11 @@ function renderFeed() {
                     openShareModal(dateStr, link, update);
                 });
                 
+                actionsDiv.appendChild(copyCardBtn);
+                actionsDiv.appendChild(shareBtn);
+                
                 metaRow.appendChild(badge);
-                metaRow.appendChild(shareBtn);
+                metaRow.appendChild(actionsDiv);
                 updateItem.appendChild(metaRow);
                 
                 // Update HTML body (with search highlights)
@@ -314,6 +330,59 @@ function renderFeed() {
     } else {
         emptyState.style.display = 'none';
         feedContainer.style.display = 'flex';
+    }
+}
+
+// ----------------------------------------------------
+// Copy and Export Utilities
+// ----------------------------------------------------
+function copyCardText(date, update) {
+    const textToCopy = `BigQuery [${update.type}] (${date}): ${update.raw_text}`;
+    navigator.clipboard.writeText(textToCopy).then(() => {
+        showToast('Update copied to clipboard!');
+    }).catch(err => {
+        showToast('Failed to copy text', false);
+    });
+}
+
+function exportToCSV() {
+    if (releaseNotes.length === 0) {
+        showToast('No release notes available to export.', false);
+        return;
+    }
+
+    const csvRows = [];
+    
+    // Header
+    const headers = ["Date", "Link", "Type", "Content"];
+    csvRows.push(headers.map(h => `"${h.replace(/"/g, '""')}"`).join(","));
+    
+    // Rows
+    releaseNotes.forEach(entry => {
+        const date = entry.date;
+        const link = entry.link;
+        entry.updates.forEach(update => {
+            const type = update.type;
+            const content = update.raw_text.replace(/\s+/g, ' ');
+            const row = [date, link, type, content];
+            csvRows.push(row.map(cell => `"${cell.replace(/"/g, '""')}"`).join(","));
+        });
+    });
+
+    const csvString = csvRows.join("\n");
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    
+    const link = document.createElement("a");
+    if (link.download !== undefined) {
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        const timestamp = new Date().toISOString().slice(0, 10);
+        link.setAttribute("download", `bigquery_release_notes_${timestamp}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Exported release notes to CSV!');
     }
 }
 
@@ -426,7 +495,8 @@ function setupEventListeners() {
     // Theme Switcher
     themeToggle.addEventListener('click', toggleTheme);
     
-    // Refresh & Retry Click
+    // Export & Refresh Click
+    exportCsvBtn.addEventListener('click', exportToCSV);
     refreshBtn.addEventListener('click', fetchReleaseNotes);
     retryBtn.addEventListener('click', fetchReleaseNotes);
     
